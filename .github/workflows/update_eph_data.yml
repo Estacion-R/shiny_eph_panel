@@ -26,6 +26,12 @@ jobs:
         uses: r-lib/actions/setup-r@v2
         with:
           use-public-rspm: true
+          # Pin a 4.5 hasta que shinyapps.io soporte R 4.6 (release abr-2026).
+          # Sin este pin, setup-r toma la última disponible (4.6) y el deploy
+          # falla con "Unsupported R version 4.6.x for operating system jammy".
+          # Mismo pin que deploy_shinyapps.yml. Causó el fallo del 2026-11-05
+          # (issue #105): datos de 2026-T2 se mergearon pero el deploy murió.
+          r-version: '4.5.3'
 
       - name: Instalar dependencias del sistema
         run: |
