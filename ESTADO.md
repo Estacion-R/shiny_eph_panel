@@ -1,6 +1,6 @@
 # Estado · shiny_eph_panel
 
-> Última actualización: 2026-08-07 (Auditoría de estado tras 2 meses de pausa. App prod y staging OK · **pipeline de datos ROTO**: INDEC publicó 2026-T1 y `update_eph_data.yml` falló el 2026-08-05 por paquetes R faltantes en CI · Tests E2E rotos desde 2026-06-07 por la misma causa. Plan de trabajo vigente abajo.)
+> Última actualización: 2026-12-03 (**2026-T2 en producción** tras redeploy manual y fix del pin de R · issue #105 cerrado · pipeline de datos y E2E verdes · health checks al día. Historial y pendientes abajo.)
 
 ## Live
 
@@ -10,14 +10,15 @@
 - **Versión actual:** v0.9.1-dev (staging)
   - v0.9.0: Sprint Testing + Sprint B + Sprint C (refactor `mod_analisis()`) + rediseño UX hub-and-spoke deployeado a prod (PR #74 mergeada, commits `d9cd0fc` + `4f60c5c`, 2026-05-14, HTTP 200)
   - v0.9.1-dev (staging): Armador de panel #77 F1-F5 (módulo mod_armador.R, preview gt, descarga Parquet/CSV, hub integration) + Aglomerado #78 (re-bootstrap microdato, 32 cols, parquets regenerados) + suite de tests (50 unit + 2 e2e, 315 PASS, CI verde), deployeado a staging 2026-05-24
-- **Datos hasta:** 2025-T4 en producción. **INDEC ya publicó 2026-T1**
-  (verificado 2026-08-07: `EPH_usu_1_Trim_2026_txt.zip`, HTTP 200, 3,5 MB).
-  Pendiente de incorporar: el pipeline lo descargó bien el 2026-08-05 pero
-  falló antes de crear el PR. 2026-T2 todavía no está publicado.
+- **Datos hasta:** 2026-T2 en producción (verificado 2026-12-03: app HTTP 200).
+  El cron del 2026-11-05 detectó T2, corrió el ETL y auto-mergeó el PR #104,
+  pero el deploy falló por el R sin pin (issue #105). Fix: pin
+  `r-version: '4.5.3'` en `update_eph_data.yml` (PR #107) + redeploy manual
+  del `deploy_shinyapps.yml` (run 47248588757, 2026-12-03).
 
-## Plan de trabajo · 2026-08-07
+## Plan de trabajo · 2026-08-07 (actualizado 2026-12-03)
 
-### Fase 1 · Desbloquear el pipeline de datos (CRÍTICO)
+### Fase 1 · Desbloquear el pipeline de datos — ✅ COMPLETA (dic 2026)
 
 Causa raíz: `ETL/09-build_paneles_runtime.R` hace `source("ETL/00-libraries.R")`,
 que carga el stack completo de la app (13 paquetes), pero los workflows de CI
@@ -26,20 +27,20 @@ instalan un subconjunto. Nunca se detectó porque el step tiene
 
 | # | Tarea | Estado |
 |---|---|---|
-| 1.1 | `update_eph_data.yml`: agregar 9 paquetes faltantes (`shiny`, `highcharter`, `bslib`, `brand.yml`, `bsicons`, `waiter`, `tidyr`, `gt`, `reactable`) | Pendiente |
-| 1.2 | `tests-e2e.yml`: agregar `brand.yml` y `reactable` (roto desde 2026-06-07, 9 fallas seguidas) | Pendiente |
-| 1.3 | PR a staging, verificar CI verde | Pendiente |
-| 1.4 | `workflow_dispatch` de `update_eph_data.yml` para incorporar 2026-T1 | Pendiente |
-| 1.5 | Validar parquets + deploy a prod (requiere confirmación de Pablo) | Pendiente |
+| 1.1 | `update_eph_data.yml`: agregar 9 paquetes faltantes (`shiny`, `highcharter`, `bslib`, `brand.yml`, `bsicons`, `waiter`, `tidyr`, `gt`, `reactable`) | ✅ Hecho |
+| 1.2 | `tests-e2e.yml`: agregar `brand.yml` y `reactable` (roto desde 2026-06-07, 9 fallas seguidas) | ✅ Hecho (fix #101, octubre) |
+| 1.3 | PR a staging, verificar CI verde | ✅ Hecho |
+| 1.4 | `workflow_dispatch` de `update_eph_data.yml` para incorporar 2026-T1 | ✅ Hecho (T1 incorporado; T2 vía cron del 05/11) |
+| 1.5 | Validar parquets + deploy a prod (requiere confirmación de Pablo) | ✅ Hecho (T2 en producción 2026-12-03, #105 cerrado) |
 
 ### Fase 2 · Housekeeping acumulado
 
 | # | Tarea | Estado |
 |---|---|---|
-| 2.1 | Mergear PRs de health check #85 (jun), #90 (jul), #91 (ago) · las 3 MERGEABLE, solo agregan un `.md` | Pendiente |
-| 2.2 | Cerrar #87 (resuelto en PR #88/#89 el 2026-06-20, sigue abierto) | Pendiente |
+| 2.1 | Mergear PRs de health check #85 (jun), #90 (jul), #91 (ago) · las 3 MERGEABLE, solo agregan un `.md` | ✅ Health checks al día (#100, #103 y #106 mergeados el 2026-12-03) |
+| 2.2 | Cerrar #87 (resuelto en PR #88/#89 el 2026-06-20, sigue abierto) | ✅ Cerrado |
 | 2.3 | Borrar `data_raw/df_eph.parquet.bak` (40 MB) y `.bak2` (39 MB), gitignored | Pendiente |
-| 2.4 | Commitear docs pendientes (BACKLOG, ESTADO, comunicaciones) sin commitear desde mayo | Pendiente |
+| 2.4 | Commitear docs pendientes (BACKLOG, ESTADO, comunicaciones) sin commitear desde mayo | ⏳ ESTADO.md al día (2026-12-03); BACKLOG y comunicaciones pendientes |
 
 ### Fase 3 · Comunicación
 
